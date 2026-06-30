@@ -12,12 +12,13 @@ async def call(client,args,prompt,semaphore):
             model=args.model,
             input=[prompt],
             max_output_tokens=args.max_tokens,
-            reasoning={"effort": args.reasoning}
+            reasoning={"reasoning": True,"effort": args.reasoning}
 
 
         )
-
-        return response.output_text
+        reasoning=response.output[0].content[0].text
+        answer=response.output[1].content[0].text
+        return [reasoning,answer]
 
 
 async def main():
@@ -48,7 +49,8 @@ async def main():
         print(result)
         print([prompt])
         new_lis=[prompt]
-        new_lis.append({"role": "assistant", "content": result if result else " "})
+        new_lis.append({"role": "assitant", "reasoning": result[0] if result[0] else " " })
+        new_lis.append({"role": "assistant", "content": result[1] if result[1] else " "})
         result_json.append(new_lis) 
     print(result_json)
     with open("results.json","w") as file:
@@ -59,4 +61,4 @@ if __name__=="__main__":
     start_time=time.perf_counter()
     asyncio.run(main())
     end_time=time.perf_counter()
-    print(f"total time: {end_time-start_time:.2f}")
+    print(f"total time: {end_time-start_time:.2f}") 
